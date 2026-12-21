@@ -4,7 +4,7 @@ Contagem de estoque de geladeira de bar por visão computacional — **rodando l
 
 Do primeiro script (`v1`, `yolo11m` só contando `bottle`) até uma app mobile completa com modelo próprio (`v3`, **YOLO26s + SigLino/DINOv3 + Sub-Center ArcFace** sobre dataset sintético de 1.200+ imagens + labels reais) em **48 horas**.
 
-- **Model weights (Hugging Face):** https://huggingface.co/psukhopompos/pingo-v3
+- **Model weights (Hugging Face):** https://huggingface.co/psukhopompos/pingo-v3 *(também em [GitHub Release v3.0.0](https://github.com/psukhopompos/pingo/releases/tag/v3.0.0))*
 - **Comunidade / Builders (Discord):** https://discord.gg/47StyB2WFs
 
 ---
@@ -42,6 +42,7 @@ export PINGO_PIN=1234
 
 # Na primeira subida, os pesos são baixados automaticamente de
 # https://huggingface.co/psukhopompos/pingo-v3
+# (ou baixe manualmente da Release v3.0.0 para models/)
 uvicorn app:app --host 0.0.0.0 --port 8787
 ```
 

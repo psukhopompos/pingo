@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Pingo acenando">
+  <defs>
+    <!-- Soft frosty plush edge filter (applied only to outer fur silhouettes) -->
+    <filter id="plushFuzz" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.05" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- Soft outer glow for dark-navy integration -->
+    <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <radialGradient id="iceAura" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#0284C7" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#0B1220" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bodyFrost" cx="38%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="28%" stop-color="#E6F5FF"/>
+      <stop offset="68%" stop-color="#9CD7FA"/>
+      <stop offset="100%" stop-color="#5AA5DA"/>
+    </radialGradient>
+    <linearGradient id="rimMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="30%" stop-color="#F1F5F9"/>
+      <stop offset="55%" stop-color="#E2E8F0"/>
+      <stop offset="82%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="bellyBand" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="28%" stop-color="#FBBF24"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="88%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <radialGradient id="foamGrad" cx="42%" cy="28%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="62%" stop-color="#F2F7FC"/>
+      <stop offset="100%" stop-color="#CBE1F5"/>
+    </radialGradient>
+    <linearGradient id="capGold" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="40%" stop-color="#F59E0B"/>
+      <stop offset="88%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+    <linearGradient id="shadeLens" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78350F" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#451A03" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#1C1917" stop-opacity="0.98"/>
+    </linearGradient>
+    <radialGradient id="blush" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FB7185" stop-opacity="0.72"/>
+      <stop offset="70%" stop-color="#FB7185" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FB7185" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="eyeDepth" cx="50%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#0B1220"/>
+      <stop offset="72%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E3A5F"/>
+    </radialGradient>
+    <clipPath id="bodyClip">
+      <path d="M58 76 C58 64 66 60 100 60 C134 60 142 64 142 76 L144 142 C144 160 132 169 100 169 C68 169 56 160 56 142 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Ambient frosty glow (transparent background) -->
+  <circle cx="100" cy="112" r="78" fill="url(#iceAura)"/>
+  <ellipse cx="100" cy="178" rx="44" ry="8" fill="#030712" opacity="0.58"/>
+
+  <!-- Subtle floating ice sparkles -->
+  <g fill="#7DD3FC" opacity="0.85">
+    <path d="M35 84 L37 78 L39 84 L45 86 L39 88 L37 94 L35 88 L29 86 Z"/>
+    <circle cx="163" cy="126" r="2.6" fill="#FDE68A"/>
+    <circle cx="44" cy="144" r="2.2" fill="#BAE6FD"/>
+  </g>
+
+  <g transform="rotate(-1.8 100 130)">
+    <!-- Cute stubby feet -->
+    <ellipse cx="81" cy="171" rx="13" ry="8.5" fill="#4A93C7"/>
+    <ellipse cx="81" cy="169" rx="11" ry="6.2" fill="#9CD7FA"/>
+    <ellipse cx="119" cy="171" rx="13" ry="8.5" fill="#4A93C7"/>
+    <ellipse cx="119" cy="169" rx="11" ry="6.2" fill="#9CD7FA"/>
+
+    <!-- Left stubby arm (resting cheerfully) -->
+    <g filter="url(#plushFuzz)">
+      <path d="M58 114 C44 118 39 131 46 141 C51 148 59 144 63 136 Z" fill="#8CCCF7" stroke="#38BDF8" stroke-width="1"/>
+      <ellipse cx="48" cy="133" rx="6" ry="8" fill="#DFF2FE" opacity="0.45"/>
+    </g>
+
+    <!-- Right stubby arm (friendly welcoming wave!) -->
+    <g filter="url(#plushFuzz)">
+      <path d="M141 112 C157 104 167 89 162 76 C158 67 148 70 144 82 C142 88 138 97 137 105 Z" fill="#9AD6FB" stroke="#38BDF8" stroke-width="1"/>
+      <ellipse cx="154" cy="83" rx="6.5" ry="9" transform="rotate(-18 154 83)" fill="#FFFFFF" opacity="0.52"/>
+    </g>
+    <!-- Wave motion lines -->
+    <path d="M168 68 C174 73 175 81 172 87" fill="none" stroke="#7DD3FC" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+    <path d="M174 63 C182 70 184 82 179 91" fill="none" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+
+    <!-- Bottom metallic can lip -->
+    <ellipse cx="100" cy="162" rx="39" ry="10" fill="url(#rimMetal)"/>
+    <ellipse cx="100" cy="164" rx="36" ry="7" fill="#64748B" opacity="0.4"/>
+
+    <!-- Main plush frosty can body -->
+    <path d="M58 76 C58 64 66 60 100 60 C134 60 142 64 142 76 L144 142 C144 160 132 169 100 169 C68 169 56 160 56 142 Z"
+          fill="url(#bodyFrost)" filter="url(#plushFuzz)"/>
+
+    <!-- Clipped surface details (crisp!) -->
+    <g clip-path="url(#bodyClip)">
+      <!-- Subtle plush side shadow & cool rim -->
+      <ellipse cx="144" cy="118" rx="18" ry="56" fill="#0284C7" opacity="0.18"/>
+      <ellipse cx="64" cy="106" rx="10" ry="38" fill="#FFFFFF" opacity="0.48"/>
+
+      <!-- Lager-amber retro horizontal belly band -->
+      <path d="M52 126 Q100 137 148 126 L148 150 Q100 161 52 150 Z" fill="url(#bellyBand)"/>
+      <!-- Cream retro pinstripes -->
+      <path d="M52 130 Q100 141 148 130" fill="none" stroke="#FEF3C7" stroke-width="2.1" opacity="0.88"/>
+      <path d="M52 146 Q100 157 148 146" fill="none" stroke="#FEF3C7" stroke-width="1.6" opacity="0.72"/>
+      <!-- Minimalist retro wave/fizz emblem (no text) -->
+      <path d="M84 142 Q92 136 100 142 T116 142" fill="none" stroke="#FFFBEB" stroke-width="2.8" stroke-linecap="round" opacity="0.9"/>
+      <circle cx="100" cy="133.5" r="2" fill="#FFFBEB" opacity="0.9"/>
+      <!-- Gloss reflection over band -->
+      <path d="M68 128 L77 129 L74 155 L65 154 Z" fill="#FFFFFF" opacity="0.22"/>
+    </g>
+
+    <!-- Rim highlight stroke for crisp pop off dark navy -->
+    <path d="M58 76 C58 64 66 60 100 60 C134 60 142 64 142 76 L144 142 C144 160 132 169 100 169 C68 169 56 160 56 142 Z"
+          fill="none" stroke="#BAE6FD" stroke-width="1.6" opacity="0.7"/>
+
+    <!-- Tiny ice-cold condensation droplets -->
+    <g>
+      <circle cx="67" cy="84" r="2.4" fill="#FFFFFF" opacity="0.72"/>
+      <circle cx="66.3" cy="83.2" r="0.9" fill="#FFFFFF"/>
+      <circle cx="136" cy="118" r="2.1" fill="#E0F2FE" opacity="0.65"/>
+      <circle cx="63" cy="118" r="1.8" fill="#FFFFFF" opacity="0.62"/>
+    </g>
+
+    <!-- Top metallic aluminum rim peeking under foam -->
+    <ellipse cx="100" cy="69" rx="43" ry="10.5" fill="url(#rimMetal)"/>
+    <ellipse cx="100" cy="67" rx="39" ry="7.5" fill="#CBD5E1"/>
+
+    <!-- Billowy creamy beer-foam crown -->
+    <g filter="url(#plushFuzz)">
+      <path d="M53 68 C47 64 49 52 60 50 C60 39 74 34 86 40 C93 30 112 30 120 40 C133 36 146 44 145 55 C153 59 152 70 142 73 C136 78 128 73 125 78 C122 83 116 81 114 75 C106 79 94 78 86 73 C80 79 73 79 69 72 C62 76 55 73 53 68 Z"
+            fill="url(#foamGrad)"/>
+    </g>
+    <!-- Inner foam highlights -->
+    <ellipse cx="78" cy="48" rx="11" ry="6.5" fill="#FFFFFF" opacity="0.9"/>
+    <ellipse cx="103" cy="41" rx="14" ry="7.5" fill="#FFFFFF" opacity="0.95"/>
+    <ellipse cx="126" cy="51" rx="10" ry="6" fill="#FFFFFF" opacity="0.82"/>
+    <!-- Cute tiny foam drip beads -->
+    <circle cx="69" cy="80" r="3" fill="#EDF5FC" opacity="0.92"/>
+    <circle cx="123" cy="82" r="2.7" fill="#EDF5FC" opacity="0.92"/>
+
+    <!-- Tiny retro beach sunglasses pushed UP onto the foam forehead -->
+    <g transform="translate(100 54) rotate(-5)">
+      <!-- Frame bridge & arms -->
+      <path d="M-28 -2 L28 -2" stroke="#F59E0B" stroke-width="3.2" stroke-linecap="round"/>
+      <rect x="-32" y="-8" width="26" height="16" rx="6.5" fill="url(#shadeLens)" stroke="#FB7185" stroke-width="2.4"/>
+      <rect x="6" y="-8" width="26" height="16" rx="6.5" fill="url(#shadeLens)" stroke="#FB7185" stroke-width="2.4"/>
+      <!-- Bridge gold accent -->
+      <path d="M-6 -1 Q0 -4 6 -1" fill="none" stroke="#FDE68A" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- Glossy glass glares -->
+      <path d="M-25 -5 L-17 -5 L-23 5 L-27 5 Z" fill="#FFFFFF" opacity="0.45"/>
+      <path d="M13 -5 L21 -5 L15 5 L11 5 Z" fill="#FFFFFF" opacity="0.45"/>
+      <!-- Tiny temple dots -->
+      <circle cx="-29" cy="-4" r="1.4" fill="#FEF08A"/>
+      <circle cx="29" cy="-4" r="1.4" fill="#FEF08A"/>
+    </g>
+
+    <!-- Tilted golden serrated bottle-cap (tampinha) beret -->
+    <g transform="translate(127 33) rotate(19)">
+      <ellipse cx="0" cy="11" rx="22" ry="6.5" fill="#78350F" opacity="0.45"/>
+      <!-- Serrated crimped rim -->
+      <path d="M-22 6 L-21 -1 L-17 1 L-15 -5 L-10 -2 L-7 -7 L-2 -4 L2 -8 L6 -4 L11 -7 L14 -2 L19 -4 L20 2 L23 5 L21 10 L17 9 L14 12 L9 10 L5 13 L0 11 L-5 13 L-10 10 L-15 12 L-19 9 Z"
+            fill="#B45309" stroke="#FEF08A" stroke-width="1" stroke-linejoin="round"/>
+      <!-- Domed top of bottle cap -->
+      <ellipse cx="0" cy="2" rx="18" ry="8.5" fill="url(#capGold)"/>
+      <ellipse cx="0" cy="0.5" rx="12" ry="5" fill="none" stroke="#FEF9C3" stroke-width="1.4" opacity="0.78"/>
+      <!-- Crisp metallic shine -->
+      <ellipse cx="-6" cy="-2" rx="5.5" ry="2.2" transform="rotate(-14 -6 -2)" fill="#FFFFFF" opacity="0.65"/>
+    </g>
+
+    <!-- Rosy warm-coral blush cheeks -->
+    <ellipse cx="69" cy="109" rx="10.5" ry="6.5" fill="url(#blush)"/>
+    <ellipse cx="131" cy="109" rx="10.5" ry="6.5" fill="url(#blush)"/>
+    <g stroke="#F43F5E" stroke-width="1.3" stroke-linecap="round" opacity="0.55">
+      <line x1="65" y1="110" x2="67" y2="107"/>
+      <line x1="70" y1="110" x2="72" y2="107"/>
+      <line x1="128" y1="110" x2="130" y2="107"/>
+      <line x1="133" y1="110" x2="135" y2="107"/>
+    </g>
+
+    <!-- Big glossy kawaii dark-navy eyes -->
+    <!-- Left eye -->
+    <g transform="translate(82 97)">
+      <ellipse cx="0" cy="0" rx="9.6" ry="11" fill="url(#eyeDepth)"/>
+      <ellipse cx="0" cy="5.5" rx="6.2" ry="4" fill="#38BDF8" opacity="0.22"/>
+      <circle cx="-3.3" cy="-4.2" r="3.8" fill="#FFFFFF"/>
+      <circle cx="3.4" cy="3.6" r="1.7" fill="#E0F2FE"/>
+      <path d="M-8 -5 C-5 -11 5 -11 8 -5" fill="none" stroke="#0B1220" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+    <!-- Right eye -->
+    <g transform="translate(118 97)">
+      <ellipse cx="0" cy="0" rx="9.6" ry="11" fill="url(#eyeDepth)"/>
+      <ellipse cx="0" cy="5.5" rx="6.2" ry="4" fill="#38BDF8" opacity="0.22"/>
+      <circle cx="-3.3" cy="-4.2" r="3.8" fill="#FFFFFF"/>
+      <circle cx="3.4" cy="3.6" r="1.7" fill="#E0F2FE"/>
+      <path d="M-8 -5 C-5 -11 5 -11 8 -5" fill="none" stroke="#0B1220" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+
+    <!-- Sweet happy smile -->
+    <path d="M91 108 C93 118 107 118 109 108 Z" fill="#881337" stroke="#0B1220" stroke-width="1.8" stroke-linejoin="round"/>
+    <ellipse cx="100" cy="113.5" rx="5.2" ry="2.8" fill="#FB7185"/>
+  </g>
+</svg>

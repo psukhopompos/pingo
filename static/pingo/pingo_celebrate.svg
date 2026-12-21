@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Pingo comemorando">
+  <defs>
+    <filter id="plushFuzz" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.05" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <radialGradient id="amberAura" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.34"/>
+      <stop offset="48%" stop-color="#F59E0B" stop-opacity="0.14"/>
+      <stop offset="78%" stop-color="#38BDF8" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0B1220" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bodyFrost" cx="38%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="28%" stop-color="#E6F5FF"/>
+      <stop offset="68%" stop-color="#9CD7FA"/>
+      <stop offset="100%" stop-color="#5AA5DA"/>
+    </radialGradient>
+    <linearGradient id="rimMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="30%" stop-color="#F1F5F9"/>
+      <stop offset="55%" stop-color="#E2E8F0"/>
+      <stop offset="82%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="bellyBand" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="28%" stop-color="#FBBF24"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="88%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <radialGradient id="foamGrad" cx="42%" cy="28%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="62%" stop-color="#F2F7FC"/>
+      <stop offset="100%" stop-color="#CBE1F5"/>
+    </radialGradient>
+    <linearGradient id="capGold" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="40%" stop-color="#F59E0B"/>
+      <stop offset="88%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+    <linearGradient id="shadeLens" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78350F" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#451A03" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#1C1917" stop-opacity="0.98"/>
+    </linearGradient>
+    <radialGradient id="blush" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FB7185" stop-opacity="0.82"/>
+      <stop offset="70%" stop-color="#FB7185" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#FB7185" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="bodyClip">
+      <path d="M58 76 C58 64 66 60 100 60 C134 60 142 64 142 76 L144 142 C144 160 132 169 100 169 C68 169 56 160 56 142 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Warm celebratory golden-amber aura -->
+  <circle cx="100" cy="104" r="84" fill="url(#amberAura)"/>
+  <ellipse cx="100" cy="182" rx="34" ry="6" fill="#030712" opacity="0.48"/>
+
+  <!-- Amber fizz sparkles & festive confetti pills -->
+  <g>
+    <path d="M28 58 L30.5 50 L33 58 L41 60.5 L33 63 L30.5 71 L28 63 L20 60.5 Z" fill="#FDE68A"/>
+    <path d="M168 50 L170 43 L172 50 L179 52 L172 54 L170 61 L168 54 L161 52 Z" fill="#FBBF24"/>
+    <path d="M40 120 L41.8 114 L43.6 120 L49.6 121.8 L43.6 123.6 L41.8 129.6 L40 123.6 L34 121.8 Z" fill="#4ADE80"/>
+    <circle cx="164" cy="112" r="4" fill="#FB7185"/>
+    <circle cx="34" cy="96" r="3" fill="#38BDF8"/>
+    <circle cx="152" cy="36" r="3.4" fill="#FEF08A"/>
+    <circle cx="70" cy="24" r="2.8" fill="#FBBF24"/>
+    <circle cx="88" cy="18" r="2.1" fill="#FFFFFF" opacity="0.85"/>
+    <rect x="48" y="34" width="11" height="4.5" rx="2.2" transform="rotate(-38 48 34)" fill="#4ADE80"/>
+    <rect x="166" y="84" width="10" height="4.5" rx="2.2" transform="rotate(32 166 84)" fill="#38BDF8"/>
+    <rect x="148" y="138" width="9" height="4" rx="2" transform="rotate(-24 148 138)" fill="#FDE68A"/>
+  </g>
+
+  <!-- Popped golden bottle-cap beret flying joyfully in mid-air with clear fizz gap! -->
+  <g transform="translate(142 15) rotate(26) scale(0.92)">
+    <!-- Fizz pop burst lines below cap -->
+    <path d="M-9 16 L-13 24 M0 17 L0 26 M9 16 L13 24" stroke="#FDE68A" stroke-width="2.4" stroke-linecap="round" opacity="0.95"/>
+    <path d="M-22 6 L-21 -1 L-17 1 L-15 -5 L-10 -2 L-7 -7 L-2 -4 L2 -8 L6 -4 L11 -7 L14 -2 L19 -4 L20 2 L23 5 L21 10 L17 9 L14 12 L9 10 L5 13 L0 11 L-5 13 L-10 10 L-15 12 L-19 9 Z"
+          fill="#B45309" stroke="#FEF08A" stroke-width="1" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="2" rx="18" ry="8.5" fill="url(#capGold)"/>
+    <ellipse cx="0" cy="0.5" rx="12" ry="5" fill="none" stroke="#FEF9C3" stroke-width="1.4" opacity="0.82"/>
+    <ellipse cx="-6" cy="-2" rx="5.5" ry="2.2" transform="rotate(-14 -6 -2)" fill="#FFFFFF" opacity="0.72"/>
+  </g>
+
+  <!-- Centered joyful bounce -->
+  <g transform="translate(0 3)">
+    <!-- Cute happy kicked feet -->
+    <ellipse cx="78" cy="170" rx="13" ry="8.2" transform="rotate(-16 78 170)" fill="#4A93C7"/>
+    <ellipse cx="78" cy="168" rx="11" ry="6" transform="rotate(-16 78 168)" fill="#9CD7FA"/>
+    <ellipse cx="122" cy="170" rx="13" ry="8.2" transform="rotate(16 122 170)" fill="#4A93C7"/>
+    <ellipse cx="122" cy="168" rx="11" ry="6" transform="rotate(16 122 168)" fill="#9CD7FA"/>
+
+    <!-- BOTH arms raised high cheering! -->
+    <g filter="url(#plushFuzz)">
+      <path d="M59 112 C42 104 33 88 38 75 C42 66 53 70 57 82 C59 88 62 96 63 105 Z" fill="#9AD6FB" stroke="#38BDF8" stroke-width="1"/>
+      <ellipse cx="47" cy="83" rx="6.2" ry="8.5" transform="rotate(18 47 83)" fill="#FFFFFF" opacity="0.5"/>
+      <path d="M141 112 C158 104 167 88 162 75 C158 66 147 70 143 82 C141 88 138 96 137 105 Z" fill="#9AD6FB" stroke="#38BDF8" stroke-width="1"/>
+      <ellipse cx="153" cy="83" rx="6.2" ry="8.5" transform="rotate(-18 153 83)" fill="#FFFFFF" opacity="0.5"/>
+    </g>
+
+    <!-- Bottom metallic rim -->
+    <ellipse cx="100" cy="162" rx="39" ry="10" fill="url(#rimMetal)"/>
+    <ellipse cx="100" cy="164" rx="36" ry="7" fill="#64748B" opacity="0.4"/>
+
+    <!-- Main plush frosty can body -->
+    <path d="M58 76 C58 64 66 60 100 60 C134 60 142 64 142 76 L144 142 C144 160 132 169 100 169 C68 169 56 160 56 142 Z"
+          fill="url(#bodyFrost)" filter="url(#plushFuzz)"/>
+
+    <g clip-path="url(#bodyClip)">
+      <ellipse cx="144" cy="118" rx="18" ry="56" fill="#0284C7" opacity="0.18"/>
+      <ellipse cx="64" cy="106" rx="10" ry="38" fill="#FFFFFF" opacity="0.48"/>
+      <!-- Lager-amber horizontal belly band -->
+      <path d="M52 126 Q100 137 148 126 L148 150 Q100 161 52 150 Z" fill="url(#bellyBand)"/>
+      <path d="M52 130 Q100 141 148 130" fill="none" stroke="#FEF3C7" stroke-width="2.1" opacity="0.88"/>
+      <path d="M52 146 Q100 157 148 146" fill="none" stroke="#FEF3C7" stroke-width="1.6" opacity="0.72"/>
+      <path d="M84 142 Q92 136 100 142 T116 142" fill="none" stroke="#FFFBEB" stroke-width="2.8" stroke-linecap="round" opacity="0.9"/>
+      <circle cx="100" cy="133.5" r="2" fill="#FFFBEB" opacity="0.9"/>
+      <path d="M68 128 L77 129 L74 155 L65 154 Z" fill="#FFFFFF" opacity="0.24"/>
+    </g>
+
+    <path d="M58 76 C58 64 66 60 100 60 C134 60 142 64 142 76 L144 142 C144 160 132 169 100 169 C68 169 56 160 56 142 Z"
+          fill="none" stroke="#BAE6FD" stroke-width="1.6" opacity="0.75"/>
+
+    <!-- Top metallic rim -->
+    <ellipse cx="100" cy="69" rx="43" ry="10.5" fill="url(#rimMetal)"/>
+    <ellipse cx="100" cy="67" rx="39" ry="7.5" fill="#CBD5E1"/>
+
+    <!-- Billowy creamy beer-foam crown (extra fluffy & bouncy!) -->
+    <g filter="url(#plushFuzz)">
+      <path d="M52 68 C46 63 48 51 59 49 C59 37 74 32 86 38 C93 27 112 27 120 38 C134 33 147 42 146 54 C154 58 153 70 142 73 C136 78 128 73 125 78 C122 83 116 81 114 75 C106 79 94 78 86 73 C80 79 73 79 69 72 C62 76 55 73 52 68 Z"
+            fill="url(#foamGrad)"/>
+    </g>
+    <ellipse cx="78" cy="46" rx="11" ry="6.5" fill="#FFFFFF" opacity="0.92"/>
+    <ellipse cx="103" cy="38" rx="14" ry="8" fill="#FFFFFF" opacity="0.96"/>
+    <ellipse cx="126" cy="50" rx="10" ry="6" fill="#FFFFFF" opacity="0.86"/>
+    <circle cx="69" cy="80" r="3" fill="#EDF5FC" opacity="0.92"/>
+    <circle cx="123" cy="82" r="2.7" fill="#EDF5FC" opacity="0.92"/>
+
+    <!-- Tiny retro beach sunglasses on forehead -->
+    <g transform="translate(100 53) rotate(-6)">
+      <path d="M-28 -2 L28 -2" stroke="#F59E0B" stroke-width="3.2" stroke-linecap="round"/>
+      <rect x="-32" y="-8" width="26" height="16" rx="6.5" fill="url(#shadeLens)" stroke="#FB7185" stroke-width="2.4"/>
+      <rect x="6" y="-8" width="26" height="16" rx="6.5" fill="url(#shadeLens)" stroke="#FB7185" stroke-width="2.4"/>
+      <path d="M-6 -1 Q0 -4 6 -1" fill="none" stroke="#FDE68A" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M-25 -5 L-17 -5 L-23 5 L-27 5 Z" fill="#FFFFFF" opacity="0.45"/>
+      <path d="M13 -5 L21 -5 L15 5 L11 5 Z" fill="#FFFFFF" opacity="0.45"/>
+    </g>
+
+    <!-- Extra rosy joyful blush cheeks -->
+    <ellipse cx="68" cy="107" rx="11.5" ry="7" fill="url(#blush)"/>
+    <ellipse cx="132" cy="107" rx="11.5" ry="7" fill="url(#blush)"/>
+
+    <!-- Ecstatic happy curved star-eyed arches -->
+    <path d="M72 99 C76 86 89 86 92 99" fill="none" stroke="#0B1220" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M108 99 C112 86 125 86 128 99" fill="none" stroke="#0B1220" stroke-width="5.2" stroke-linecap="round"/>
+    <!-- Tiny golden sparkles beside ecstatic cheeks -->
+    <path d="M65 89 L66.5 85 L68 89 L72 90.5 L68 92 L66.5 96 L65 92 L61 90.5 Z" fill="#FDE68A"/>
+    <path d="M132 89 L133.5 85 L135 89 L139 90.5 L135 92 L133.5 96 L132 92 L128 90.5 Z" fill="#FDE68A"/>
+
+    <!-- Big beaming happy open laugh -->
+    <path d="M84 106 C86 125 114 125 116 106 Z" fill="#881337" stroke="#0B1220" stroke-width="2.1" stroke-linejoin="round"/>
+    <path d="M90 116 C93 111 107 111 110 116 C106 122 94 122 90 116 Z" fill="#FB7185"/>
+    <path d="M87 107.5 L113 107.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+  </g>
+</svg>

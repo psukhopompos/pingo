@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pingo Mascot Sheet — conta-breja</title>
+<style>
+  :root {
+    --bg: #0B1220;
+    --surface: #131E33;
+    --border: #2B3E61;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --ice: #38BDF8;
+    --amber: #F59E0B;
+    --mint: #22C55E;
+    --coral: #FB7185;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 20px 44px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Nunito", ui-rounded, -apple-system, BlinkMacSystemFont, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; text-align: center; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    width: 100%;
+    max-width: 980px;
+  }
+  .card {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 18px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+  }
+  .card.slate {
+    background: var(--surface);
+  }
+  .card img {
+    width: 188px;
+    height: 188px;
+    display: block;
+  }
+  .label {
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+  }
+  .pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+  }
+  .pill.ice { color: var(--ice); background: rgba(56,189,248,0.12); }
+  .pill.mint { color: var(--mint); background: rgba(34,197,94,0.12); }
+  .pill.amber { color: var(--amber); background: rgba(245,158,11,0.12); }
+  .pill.coral { color: var(--coral); background: rgba(251,113,133,0.12); }
+  .copy {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.4;
+  }
+  .avatar-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 14px 20px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+  }
+  .avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid rgba(186,230,253,0.22);
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: contain; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Pingo · Frosty Plush Boteco Can</h1>
+    <p class="sub">Cycle 3 Hybrid · 4 Studio-Grade Multi-Layer SVGs (<code>viewBox="0 0 200 200"</code>) on <code>#0B1220</code> &amp; <code>#131E33</code></p>
+  </header>
+
+  <section class="grid">
+    <div class="card">
+      <img src="./pingo_idle.svg" alt="Pingo idle" />
+      <div class="label">pingo_idle.svg</div>
+      <span class="pill ice">Idle · Wave</span>
+      <div class="copy">“Fala! Eu sou o Pingo. Control your shekels!”</div>
+    </div>
+    <div class="card">
+      <img src="./pingo_scan.svg" alt="Pingo scan" />
+      <div class="label">pingo_scan.svg</div>
+      <span class="pill mint">Scan · Focus</span>
+      <div class="copy">“TÁ NÍTIDO! 📸 Procurando as geladas…”</div>
+    </div>
+    <div class="card">
+      <img src="./pingo_celebrate.svg" alt="Pingo celebrate" />
+      <div class="label">pingo_celebrate.svg</div>
+      <span class="pill amber">Celebrate · Pop!</span>
+      <div class="copy">“Fechou! Shekels protegidos! 🪙”</div>
+    </div>
+    <div class="card">
+      <img src="./pingo_note.svg" alt="Pingo note" />
+      <div class="label">pingo_note.svg</div>
+      <span class="pill coral">Note · Anotado!</span>
+      <div class="copy">“Anotado! Da próxima eu não caio nessa.”</div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card slate"><img src="./pingo_idle.svg" style="width:128px;height:128px" alt="idle slate" /><span class="copy">On <code>#131E33</code> frosted slate</span></div>
+    <div class="card slate"><img src="./pingo_scan.svg" style="width:128px;height:128px" alt="scan slate" /><span class="copy">On <code>#131E33</code> frosted slate</span></div>
+    <div class="card slate"><img src="./pingo_celebrate.svg" style="width:128px;height:128px" alt="celebrate slate" /><span class="copy">On <code>#131E33</code> frosted slate</span></div>
+    <div class="card slate"><img src="./pingo_note.svg" style="width:128px;height:128px" alt="note slate" /><span class="copy">On <code>#131E33</code> frosted slate</span></div>
+  </section>
+
+  <div class="avatar-row">
+    <span style="font-size:12px;color:#94A3B8;font-weight:700;">Header 52px scale check:</span>
+    <div class="avatar"><img src="./pingo_idle.svg" alt="52 idle" /></div>
+    <div class="avatar"><img src="./pingo_scan.svg" alt="52 scan" /></div>
+    <div class="avatar"><img src="./pingo_celebrate.svg" alt="52 celebrate" /></div>
+    <div class="avatar"><img src="./pingo_note.svg" alt="52 note" /></div>
+  </div>
+</body>
+</html>

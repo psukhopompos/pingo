@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0B1220" />
+<link rel="manifest" href="/static/manifest.json" />
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Nunito:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<title>conta-breja · Pingo</title>
+<style>
+  :root {
+    --bg: #0B1220;
+    --surface: #131E33;
+    --surface-2: #1C2A45;
+    --surface-3: #253759;
+    --border: #2B3E61;
+    --border-hi: rgba(186, 230, 253, 0.16);
+    --text: #F8FAFC;
+    --text-soft: #CBD5E1;
+    --muted: #94A3B8;
+    --ice: #38BDF8;
+    --ice-deep: #0284C7;
+    --amber: #F59E0B;
+    --amber-deep: #B45309;
+    --amber-glow: #FDE68A;
+    --mint: #22C55E;
+    --mint-deep: #15803D;
+    --coral: #FB7185;
+    --coral-deep: #BE123C;
+    --font-display: "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, sans-serif;
+    --font-body: "Plus Jakarta Sans", "Inter", -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --spring-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --spring-snappy: cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100dvh; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-body);
+  }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums lining-nums; }
+  .screen { position: fixed; inset: 0; display: none; flex-direction: column; background: radial-gradient(circle at top, #172643 0%, var(--bg) 58%); }
+  .screen.active { display: flex; }
+
+  /* Tactile Buttons (Teenage Engineering x Duolingo) */
+  .btn {
+    min-height: 46px; padding: 0 16px; border-radius: 14px;
+    border: 1.5px solid var(--border-hi); border-bottom: 4px solid #162238;
+    background: var(--surface-2); color: var(--text);
+    font-family: var(--font-display); font-size: 15px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 16px rgba(0,0,0,0.28);
+    transition: transform 90ms var(--spring-snappy), border-bottom-width 90ms ease, filter 120ms ease;
+    user-select: none;
+  }
+  .btn:active { transform: translateY(3px) scale(0.975); border-bottom-width: 1px; filter: brightness(1.06); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.ice { background: linear-gradient(180deg, #38BDF8, #0EA5E9); color: #062133; border-bottom-color: var(--ice-deep); }
+  .btn.amber { background: linear-gradient(180deg, #FBBF24, #F59E0B); color: #1C1917; border-bottom-color: var(--amber-deep); }
+  .btn.mint { background: linear-gradient(180deg, #4ADE80, #22C55E); color: #052E16; border-bottom-color: var(--mint-deep); }
+  .btn.coral { background: linear-gradient(180deg, #FB7185, #E11D48); color: #fff; border-bottom-color: var(--coral-deep); }
+  .btn.ghost { background: rgba(28, 42, 69, 0.72); border-bottom-width: 2px; min-height: 40px; padding: 0 12px; font-size: 13px; }
+  .btn.sm { min-height: 36px; padding: 0 11px; font-size: 12px; border-radius: 10px; border-bottom-width: 3px; }
+
+  /* Mascot Pingo */
+  .pingo-img { object-fit: contain; background: var(--bg); user-select: none; pointer-events: none; }
+  .pingo-bob { animation: bob 2.8s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @media (prefers-reduced-motion: reduce) { .pingo-bob { animation: none; } }
+
+  /* Top Toast */
+  .toast {
+    position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%;
+    transform: translateX(-50%) translateY(-16px); z-index: 120;
+    background: #162238; border: 1.5px solid var(--ice); color: var(--text);
+    padding: 9px 16px; border-radius: 999px; font-family: var(--font-display);
+    font-size: 13px; font-weight: 800; box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    opacity: 0; pointer-events: none; transition: all 220ms var(--spring-snappy);
+    max-width: 92vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.amber { border-color: var(--amber); color: var(--amber-glow); }
+  .toast.mint { border-color: var(--mint); color: #BBF7D0; }
+  .toast.coral { border-color: var(--coral); color: #FECDD3; }
+
+  /* SCREEN 1: PIN & START */
+  #screenGate { align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+  .gate-card {
+    width: 100%; max-width: 400px; background: var(--surface);
+    border: 1.5px solid var(--border); border-radius: 24px; padding: 24px 20px;
+    text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .hero-pingo {
+    width: 148px; height: 148px; border-radius: 32px; background: var(--bg);
+    border: 2px solid var(--border-hi); overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-pingo img { width: 100%; height: 100%; }
+  .manifesto {
+    font-family: var(--font-display); font-size: 11px; font-weight: 900;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--amber-glow); background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 999px;
+    padding: 5px 12px; line-height: 1.25;
+  }
+  .title-lg { font-family: var(--font-display); font-size: 28px; font-weight: 900; margin: 0; letter-spacing: -0.02em; }
+  .pin-dots { display: flex; gap: 12px; margin: 6px 0; }
+  .pin-dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid var(--border); background: var(--bg);
+    transition: all 160ms var(--spring-pop);
+  }
+  .pin-dot.filled { background: var(--amber); border-color: var(--amber-glow); transform: scale(1.15); }
+  .pin-dot.err { background: var(--coral); border-color: var(--coral); animation: wiggle 240ms ease; }
+  @keyframes wiggle { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .pin-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 10px; justify-content: center; }
+  .pin-key {
+    height: 56px; border-radius: 16px; border: 1.5px solid var(--border);
+    border-bottom: 4px solid #0f172a; background: var(--surface-2); color: var(--text);
+    font-family: var(--font-display); font-size: 22px; font-weight: 900; cursor: pointer;
+    transition: transform 80ms ease;
+  }
+  .pin-key:active { transform: translateY(3px); border-bottom-width: 1px; }
+
+  /* Persistent Top Bar (App Screens) */
+  .topbar {
+    padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+    background: rgba(19, 30, 51, 0.9); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px; z-index: 30;
+  }
+  .mini-pingo {
+    width: 42px; height: 42px; border-radius: 50%; background: var(--bg);
+    border: 2px solid var(--border-hi); overflow: hidden; flex-shrink: 0; cursor: pointer;
+  }
+  .mini-pingo img { width: 100%; height: 100%; }
+  .live-ticker { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .ticker-top { display: flex; align-items: baseline; gap: 8px; }
+  .ticker-brl { font-family: var(--font-mono); font-size: 20px; font-weight: 800; color: var(--amber-glow); letter-spacing: -0.02em; }
+  .ticker-units { font-size: 12px; font-weight: 800; color: var(--mint); background: rgba(34, 197, 94, 0.14); padding: 1px 7px; border-radius: 99px; }
+  .ticker-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ticker-flash { animation: flashGold 360ms ease; }
+  @keyframes flashGold { 0% { color: #FFF; transform: scale(1.09); } 100% { color: var(--amber-glow); transform: scale(1); } }
+
+  /* SCREEN 2: PERSONA MULTI-SHOT CAMERA */
+  .cam-wrap {
+    flex: 1; position: relative; overflow: hidden; background: #05080f;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #camVideo { width: 100%; height: 100%; object-fit: cover; }
+  .cam-fallback {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center;
+    background: radial-gradient(circle at center, #172643 0%, #0B1220 70%);
+  }
+  .cam-fallback.show { display: flex; }
+  /* Persona KYC Shelf Ring */
+  .persona-overlay {
+    position: absolute; inset: 0; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .reticle-frame {
+    position: relative; width: min(84vw, 380px); height: min(50dvh, 420px);
+    border-radius: 28px;
+    box-shadow: 0 0 0 9999px rgba(7, 11, 20, 0.42);
+    border: 3px dashed var(--amber);
+    transition: border-color 180ms ease, transform 200ms var(--spring-snappy), box-shadow 220ms ease;
+  }
+  .reticle-frame.steady { border-style: solid; border-color: var(--ice); }
+  .reticle-frame.locked { border-style: solid; border-color: var(--mint); transform: scale(1.02); box-shadow: 0 0 0 9999px rgba(7,11,20,0.3), 0 0 28px rgba(34,197,94,0.45); }
+  .reticle-frame.glare { border-style: solid; border-color: var(--coral); animation: wiggle 240ms ease; }
+  .coach-pill {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    background: rgba(11, 18, 32, 0.88); border: 1.5px solid var(--amber);
+    border-radius: 999px; padding: 7px 14px; font-family: var(--font-display);
+    font-size: 13px; font-weight: 800; color: var(--text); white-space: nowrap;
+    max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+  }
+  .coach-pill.locked { border-color: var(--mint); color: #BBF7D0; }
+  .flash-fx {
+    position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none;
+    transition: opacity 150ms ease;
+  }
+  .flash-fx.pop { opacity: 0.82; }
+
+  /* Filmstrip + Shutter Dock */
+  .cam-dock {
+    background: rgba(11, 18, 32, 0.96); border-top: 1px solid var(--border);
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .filmstrip {
+    display: flex; gap: 8px; overflow-x: auto; min-height: 62px; align-items: center;
+    scrollbar-width: none;
+  }
+  .filmstrip::-webkit-scrollbar { display: none; }
+  .thumb {
+    position: relative; width: 54px; height: 60px; border-radius: 10px; overflow: hidden;
+    flex-shrink: 0; border: 2px solid var(--amber); cursor: pointer; background: var(--surface);
+    animation: slideIn 220ms var(--spring-pop);
+  }
+  .thumb.done { border-color: var(--mint); }
+  .thumb.err { border-color: var(--coral); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb .t-badge {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(11,18,32,0.88); font-size: 9px; font-weight: 800;
+    text-align: center; padding: 1px 0; color: var(--text);
+  }
+  .thumb .t-spin {
+    position: absolute; inset: 0; background: rgba(11,18,32,0.55);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ring-spin { width: 22px; height: 22px; border: 3px solid rgba(255,255,255,0.2); border-top-color: var(--amber); border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes slideIn { from { transform: scale(0.4) translateY(16px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+
+  .shutter-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .shutter-btn {
+    width: 68px; height: 68px; border-radius: 50%; border: 4px solid var(--amber-glow);
+    background: radial-gradient(circle, #FFFBEB 0%, #F59E0B 100%);
+    box-shadow: 0 0 0 4px rgba(245,158,11,0.25), 0 8px 24px rgba(0,0,0,0.45);
+    cursor: pointer; flex-shrink: 0; transition: transform 90ms ease;
+  }
+  .shutter-btn:active { transform: scale(0.9); }
+
+  /* SCREEN 3: INSPECT & TOUCH-TO-COST */
+  .inspect-toolbar {
+    padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  }
+  .sku-chip {
+    padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer;
+    border: 1.5px solid rgba(0,0,0,0.2); color: #0B1220; flex-shrink: 0;
+  }
+  .inspect-wrap {
+    flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center;
+    background: #070B14; position: relative; padding: 12px;
+  }
+  .stage { position: relative; display: inline-block; transform-origin: center center; transition: transform 120ms ease; }
+  .stage img { display: block; max-height: calc(100dvh - 230px); max-width: 96vw; width: auto; height: auto; border-radius: 10px; user-select: none; }
+  .overlay { position: absolute; inset: 0; cursor: crosshair; }
+  .det-box {
+    position: absolute; border: 2.5px solid var(--mint); background: rgba(34,197,94,0.1);
+    border-radius: 6px; cursor: pointer; transition: transform 100ms ease, opacity 160ms ease;
+  }
+  .det-box .tag {
+    position: absolute; top: -17px; left: -1px; font-size: 9px; font-weight: 900;
+    padding: 1px 4px; border-radius: 4px; white-space: nowrap; pointer-events: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.45);
+  }
+  .det-box.flick { transform: scale(0) rotate(-10deg); opacity: 0; }
+  .pin {
+    position: absolute; width: 24px; height: 24px; margin-left: -12px; margin-top: -12px;
+    border-radius: 50%; border: 2.5px solid #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 900; color: #0B1220;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    animation: pinPop 220ms var(--spring-pop);
+  }
+  @keyframes pinPop { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1.15); opacity: 1; } }
+
+  /* SCREEN 4: SUMMARY */
+  .summary-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 92px; }
+  .hero-total {
+    background: linear-gradient(135deg, #162440, #1E293B); border: 1.5px solid var(--amber);
+    border-radius: 20px; padding: 16px; display: flex; align-items: center; gap: 14px;
+  }
+  .sku-row {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px; display: flex; align-items: center; gap: 10px; cursor: pointer;
+  }
+  .sku-dot { width: 12px; height: 34px; border-radius: 6px; flex-shrink: 0; }
+  .dock {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+    display: flex; gap: 8px; align-items: center; z-index: 40;
+  }
+
+  /* Bottom Sheet (Touch-to-Identify-Cost) & Brain Drawer */
+  .sheet-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 90;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: min(500px, 100vw); max-height: 82dvh; overflow-y: auto;
+    background: var(--surface); border-top: 2px solid var(--border-hi);
+    border-radius: 24px 24px 0 0; padding: 18px 16px max(20px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 12px;
+    animation: sheetUp 220ms var(--spring-snappy);
+  }
+  @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .sku-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .sku-opt {
+    padding: 8px 10px; border-radius: 10px; background: var(--bg);
+    border: 1.5px solid var(--border); color: var(--text); font-size: 12px; font-weight: 700;
+    text-align: left; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  }
+  .sku-opt.selected { border-color: var(--amber); background: rgba(245,158,11,0.12); }
+  .cost-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cost-input {
+    width: 100px; height: 42px; border-radius: 10px; border: 1.5px solid var(--border);
+    background: var(--bg); color: var(--amber-glow); font-family: var(--font-mono);
+    font-size: 16px; font-weight: 800; padding: 0 10px;
+  }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+  .stat-card .lbl { font-size: 11px; color: var(--muted); }
+  .stat-card .val { font-size: 18px; font-weight: 900; color: var(--ice); margin-top: 2px; }
+  .log-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12px; }
+  input[type="file"] { display: none; }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- SCREEN 1: PIN GATE & START -->
+<section class="screen active" id="screenGate">
+  <div class="gate-card">
+    <div class="hero-pingo pingo-bob">
+      <img class="pingo-img" id="gatePingo" src="/static/pingo/pingo_idle.svg" onerror="this.src='/static/favicon.svg'" alt="Pingo" />
+    </div>
+    <div class="manifesto">Stop making your money making hard · Keep control of your shekels!</div>
+    <h1 class="title-lg">conta-breja</h1>
+    <div style="font-size:13px;color:var(--muted);line-height:1.45;">
+      Fala! Eu sou o <b>Pingo</b>. Enquadra cada prateleira e eu conto marcas, fardos e <b>R$ em estoque</b> — e aprendo com cada toque seu!
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--text-soft);margin-top:4px;">PIN do Bar</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="pin-pad" id="pinPad">
+      <button class="pin-key" data-k="1">1</button><button class="pin-key" data-k="2">2</button><button class="pin-key" data-k="3">3</button>
+      <button class="pin-key" data-k="4">4</button><button class="pin-key" data-k="5">5</button><button class="pin-key" data-k="6">6</button>
+      <button class="pin-key" data-k="7">7</button><button class="pin-key" data-k="8">8</button><button class="pin-key" data-k="9">9</button>
+      <button class="pin-key" data-k="C" style="font-size:15px;color:var(--coral)">C</button>
+      <button class="pin-key" data-k="0">0</button>
+      <button class="pin-key" data-k="OK" style="font-size:15px;color:var(--mint)">OK</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);" id="pinHint">Bar Principal · PIN de acesso</div>
+  </div>
+</section>
+
+<!-- SCREEN 2: PERSONA MULTI-SHOT CAMERA -->
+<section class="screen" id="screenCam">
+  <div class="topbar">
+    <div class="mini-pingo" onclick="openBrain()"><img class="pingo-img" id="camPingo" src="/static/pingo/pingo_scan.svg" onerror="this.src='/static/favicon.svg'" /></div>
+    <div class="live-ticker">
+      <div class="ticker-top">
+        <span class="ticker-brl num" id="camBrl">R$ 0,00</span>
+        <span class="ticker-units num" id="camUnits">0 un</span>
+      </div>
+      <div class="ticker-sub" id="camSub">Pronto p/ rajada · várias fotos na mesma janela!</div>
+    </div>
+    <button class="btn ghost sm" onclick="toggleMute()" id="muteBtn">🔊</button>
+    <button class="btn ghost sm" onclick="openBrain()">🧠</button>
+  </div>
+
+  <div class="cam-wrap">
+    <video id="camVideo" autoplay playsinline muted></video>
+    <div class="cam-fallback" id="camFallback">
+      <img class="pingo-img pingo-bob" src="/static/pingo/pingo_idle.svg" onerror="this.src='/static/favicon.svg'" style="width:110px;height:110px;border-radius:24px;" />
+      <div style="font-family:var(--font-display);font-weight:900;font-size:18px;">Câmera ao vivo indisponível</div>
+      <div style="font-size:13px;color:var(--muted);max-width:300px;">Envie fotos da galeria/câmera ou rode uma rajada com geladeiras reais de demonstração (13 SKUs)!</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+        <label class="btn ice">📷 Enviar Foto<input type="file" id="fallbackFile" accept="image/*" multiple /></label>
+        <button class="btn amber" onclick="runDemoBurst()">🧪 Rajada Demo (4 fotos)</button>
+      </div>
+    </div>
+
+    <div class="persona-overlay" id="personaOverlay">
+      <div class="coach-pill" id="coachPill">1 prateleira por foto · inclina leve p/ baixo p/ ver atrás!</div>
+      <div class="reticle-frame" id="reticleFrame"></div>
+    </div>
+    <div class="flash-fx" id="flashFx"></div>
+  </div>
+
+  <div class="cam-dock">
+    <div class="filmstrip" id="filmstrip">
+      <span style="font-size:12px;color:var(--muted);" id="filmHint">Tire várias fotos em sequência — Pingo conta em paralelo ⚡</span>
+    </div>
+    <div class="shutter-row">
+      <div style="display:flex;gap:6px;align-items:center;">
+        <label class="btn ghost sm">📁 Foto<input type="file" id="quickFile" accept="image/*" multiple /></label>
+        <button class="btn ghost sm" onclick="runDemoBurst()" title="Testar com fotos reais">🧪 Demo</button>
+      </div>
+      <button class="shutter-btn" id="shutterBtn" onclick="captureFrame()" aria-label="Tirar foto"></button>
+      <button class="btn mint sm" id="finishBtn" onclick="openSummary()" style="min-width:96px;">Resumo →</button>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 3: INSPECT & TOUCH-TO-COST -->
+<section class="screen" id="screenInspect">
+  <div class="topbar">
+    <button class="btn ghost sm" onclick="showScreen('screenCam')">← Câmera</button>
+    <div class="live-ticker">
+      <div class="ticker-top">
+        <span class="ticker-brl num" id="insBrl">R$ 0,00</span>
+        <span class="ticker-units num" id="insUnits">0 un</span>
+      </div>
+      <div class="ticker-sub" id="insSub">Toque numa breja p/ custo &amp; marca · vazio = +1</div>
+    </div>
+    <button class="btn ghost sm" onclick="zoomCanvas(1.3)">＋</button>
+    <button class="btn ghost sm" onclick="zoomCanvas(0.77)">－</button>
+  </div>
+
+  <div class="inspect-toolbar" id="skuChipBar"></div>
+
+  <div class="inspect-wrap">
+    <div class="stage" id="stage">
+      <img id="insImg" draggable="false" />
+      <div class="overlay" id="insOverlay"></div>
+    </div>
+  </div>
+
+  <div class="dock">
+    <button class="btn ghost" onclick="undoInspect()" id="insUndoBtn" disabled>↩ Desfazer</button>
+    <button class="btn amber" onclick="rescanDeep()" id="deepBtn" title="Refinar com SAM 3.1">🔍 Lupa</button>
+    <button class="btn mint" style="flex:1;" onclick="confirmCurrentScan()" id="insConfirmBtn">✓ Confirmar</button>
+  </div>
+</section>
+
+<!-- SCREEN 4: SESSION SUMMARY -->
+<section class="screen" id="screenSummary">
+  <div class="topbar">
+    <button class="btn ghost sm" onclick="showScreen('screenCam')">← Fotos</button>
+    <div class="live-ticker">
+      <div class="ticker-top"><span style="font-family:var(--font-display);font-weight:900;font-size:17px;">Resumo da Contagem</span></div>
+      <div class="ticker-sub" id="sumSub">Toque em qualquer item p/ ajustar custo R$</div>
+    </div>
+    <button class="btn ghost sm" onclick="openBrain()">🧠</button>
+  </div>
+  <div class="summary-body" id="summaryBody">
+    <div class="hero-total">
+      <img class="pingo-img pingo-bob" src="/static/pingo/pingo_celebrate.svg" onerror="this.src='/static/favicon.svg'" style="width:78px;height:78px;border-radius:18px;flex-shrink:0;" />
+      <div>
+        <div style="font-size:11px;font-weight:800;color:var(--amber-glow);text-transform:uppercase;letter-spacing:0.06em;">Shekels em Estoque</div>
+        <div class="num" style="font-size:28px;font-weight:900;color:#FFF;" id="sumTotalBrl">R$ 0,00</div>
+        <div style="font-size:12px;color:var(--mint);font-weight:700;" id="sumTotalUnits">0 unidades · 0 seções</div>
+      </div>
+    </div>
+    <div id="sumRows" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <div id="waPreviewWrap" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;">
+      <div style="font-size:11px;font-weight:800;color:var(--mint);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Prévia WhatsApp</div>
+      <pre id="waPreview" style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--font-mono);font-size:11.5px;line-height:1.45;color:var(--text-soft);"></pre>
+    </div>
+  </div>
+  <div class="dock">
+    <button class="btn ghost" onclick="newSession()">+ Nova</button>
+    <button class="btn ice" onclick="exportCsv()">CSV</button>
+    <button class="btn mint" style="flex:1;" onclick="copyWhatsApp()">📲 Copiar WhatsApp</button>
+  </div>
+</section>
+
+<!-- BOTTOM SHEET: TOUCH TO IDENTIFY COST / REASSIGN CLUSTER -->
+<div class="sheet-backdrop" id="costBackdrop" onclick="if(event.target===this) closeCostSheet()">
+  <div class="sheet">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <img class="pingo-img" src="/static/pingo/pingo_note.svg" onerror="this.src='/static/favicon.svg'" style="width:48px;height:48px;border-radius:14px;" />
+      <div style="flex:1;">
+        <div style="font-family:var(--font-display);font-weight:900;font-size:17px;" id="csTitle">Heineken 330ml</div>
+        <div style="font-size:12px;color:var(--muted);" id="csSub">Cluster #1 · 10 caixas</div>
+      </div>
+      <button class="btn ghost sm" onclick="closeCostSheet()">Fechar</button>
+    </div>
+
+    <div class="cost-row">
+      <div style="flex:1;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Custo unitário / fardo (R$)</div>
+        <input class="cost-input" type="number" step="0.10" min="0" id="csCostInput" />
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Multiplicador</div>
+        <div style="display:flex;gap:4px;" id="csMults">
+          <button class="btn sm ghost" data-m="1">×1</button>
+          <button class="btn sm ghost" data-m="6">×6</button>
+          <button class="btn sm ghost" data-m="12">×12</button>
+          <button class="btn sm ghost" data-m="24">×24</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:12px;color:var(--muted);">Subtotal deste grupo</span>
+      <strong class="num" style="font-size:18px;color:var(--amber-glow);" id="csSubtotal">R$ 0,00</strong>
+    </div>
+
+    <div style="font-size:12px;font-weight:700;color:var(--text-soft);">Trocar marca (atualiza todo o grupo e ensina o Pingo):</div>
+    <div class="sku-grid" id="csSkuGrid"></div>
+
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button class="btn coral" id="csDeleteBtn" onclick="deleteSelectedBox()" style="flex:1;">× Não é breja</button>
+      <button class="btn mint" onclick="saveCostSheet()" style="flex:1;">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- BRAIN DRAWER -->
+<div class="sheet-backdrop" id="brainBackdrop" onclick="if(event.target===this) closeBrain()">
+  <div class="sheet" style="max-height:88dvh;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <img class="pingo-img" src="/static/pingo/pingo_note.svg" onerror="this.src='/static/favicon.svg'" style="width:48px;height:48px;border-radius:14px;" />
+      <div style="flex:1;">
+        <div style="font-family:var(--font-display);font-weight:900;font-size:17px;">🧠 Cérebro do Pingo</div>
+        <div style="font-size:12px;color:var(--muted);">Loop 1 Memória · Loop 2 DSPy/Ax Hill-Climb (Dev vs Holdout)</div>
+      </div>
+      <button class="btn ghost sm" onclick="closeBrain()">Fechar</button>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="lbl">Policy Ativa</div><div class="val num" id="bPolicy" style="color:var(--amber)">v1</div></div>
+      <div class="stat-card"><div class="lbl">Dev / Holdout HES</div><div class="val num" id="bHes" style="color:var(--mint)">0.460</div></div>
+      <div class="stat-card"><div class="lbl">Protótipos (Loop 1)</div><div class="val num" id="bProtos">0 / 0</div></div>
+      <div class="stat-card"><div class="lbl">Scans Auditados (% 1ª)</div><div class="val num" id="bAudits">0</div></div>
+    </div>
+
+    <div style="display:flex;gap:8px;">
+      <button class="btn ice" style="flex:1;" id="hcBtn" onclick="runHillclimb()">⛰️ Hill-Climb Pingo</button>
+      <button class="btn ghost" onclick="exportDataset()">⬇ Dataset</button>
+    </div>
+
+    <div style="font-size:12px;font-weight:800;">Evolução (Hill-Climb Runs)</div>
+    <div id="bRuns" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+</div>
+
+<script>
+const S = {
+  token: localStorage.getItem("cb_auth_token") || "",
+  pinBuf: "",
+  muted: false,
+  audioCtx: null,
+  combo: 0,
+  lastChimeTs: 0,
+  catalog: [],
+  catMap: {},
+  samples: [],
+  sessionId: null,
+  scans: [], // ordered list of scan objects in session
+  activeScanId: null,
+  activeSkuFilter: null,
+  pinSkuId: "outro_breja",
+  zoom: 1,
+  undoStack: [],
+  selectedBoxIdx: null,
+  selectedMult: 1,
+  selectedSkuId: null,
+  camStream: null,
+  blurTimer: null,
+  sharpFrames: 0,
+  scanStartTs: 0,
+};
+
+function fmtBRL(v) {
+  return "R$ " + (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/* Gamified Web Audio API Synthesizer (Pod A DESIGN_SYSTEM.md) */
+function ensureAudio() {
+  if (!S.audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) S.audioCtx = new Ctx();
+  }
+  if (S.audioCtx && S.audioCtx.state === "suspended") S.audioCtx.resume().catch(() => {});
+}
+function noiseBuf(dur) {
+  const ctx = S.audioCtx;
+  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return buf;
+}
+function sfxShutter() {
+  if (S.muted) return; ensureAudio(); if (!S.audioCtx) return;
+  const ctx = S.audioCtx, t = ctx.currentTime;
+  const ns = ctx.createBufferSource(); ns.buffer = noiseBuf(0.045);
+  const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 2200; bp.Q.value = 2.8;
+  const g1 = ctx.createGain(); g1.gain.setValueAtTime(0.28, t); g1.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+  ns.connect(bp).connect(g1).connect(ctx.destination); ns.start(t);
+  const o = ctx.createOscillator(), g2 = ctx.createGain();
+  o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.045);
+  g2.gain.setValueAtTime(0.28, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+  o.connect(g2).connect(ctx.destination); o.start(t); o.stop(t + 0.05);
+}
+function sfxCapPop() {
+  if (S.muted) return; ensureAudio(); if (!S.audioCtx) return;
+  const ctx = S.audioCtx, t = ctx.currentTime;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.03); o.frequency.exponentialRampToValueAtTime(95, t + 0.065);
+  g.gain.setValueAtTime(0.28, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.075);
+  const ns = ctx.createBufferSource(); ns.buffer = noiseBuf(0.25);
+  const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 3800; hp.Q.value = 1.2;
+  const gf = ctx.createGain(); gf.gain.setValueAtTime(0.001, t + 0.03); gf.gain.linearRampToValueAtTime(0.13, t + 0.045); gf.gain.exponentialRampToValueAtTime(0.001, t + 0.27);
+  ns.connect(hp).connect(gf).connect(ctx.destination); ns.start(t + 0.03);
+}
+function sfxCombo() {
+  if (S.muted) return; ensureAudio(); if (!S.audioCtx) return;
+  const notes = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+  const now = performance.now();
+  S.combo = (now - S.lastChimeTs < 2500) ? Math.min(notes.length - 1, S.combo + 1) : 0;
+  S.lastChimeTs = now;
+  const ctx = S.audioCtx, t = ctx.currentTime;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "triangle"; o.frequency.value = notes[S.combo];
+  g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.18, t + 0.006); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.17);
+}
+function sfxShekel() {
+  if (S.muted) return; ensureAudio(); if (!S.audioCtx) return;
+  const ctx = S.audioCtx, t = ctx.currentTime;
+  [[988, 0], [1319, 0], [1319, 0.055], [1976, 0.055]].forEach(([f, dt]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.001, t + dt); g.gain.linearRampToValueAtTime(0.10, t + dt + 0.004); g.gain.exponentialRampToValueAtTime(0.001, t + dt + 0.18);
+    o.connect(g).connect(ctx.destination); o.start(t + dt); o.stop(t + dt + 0.2);
+  });
+}
+function sfxFlickFP() {
+  if (S.muted) return; ensureAudio(); if (!S.audioCtx) return;
+  const ctx = S.audioCtx, t = ctx.currentTime;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(165, t + 0.095);
+  g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.11);
+}
+function sfxCelebrate() {
+  if (S.muted) return; ensureAudio(); if (!S.audioCtx) return;
+  const ctx = S.audioCtx, t = ctx.currentTime;
+  [523, 659, 784, 988, 1047].forEach((f, i) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "triangle"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.001, t + i * 0.055); g.gain.linearRampToValueAtTime(0.16, t + i * 0.055 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.28);
+    o.connect(g).connect(ctx.destination); o.start(t + i * 0.055); o.stop(t + i * 0.055 + 0.3);
+  });
+}
+function toggleMute() {
+  S.muted = !S.muted;
+  document.getElementById("muteBtn").textContent = S.muted ? "🔇" : "🔊";
+}
+function buzz(pat) { if (navigator.vibrate) try { navigator.vibrate(pat); } catch {} }
+
+let toastTimer = null;
+function toast(msg, tone = "") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "toast show " + tone;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if (id === "screenInspect") setTimeout(renderInspectOverlay, 60);
+  if (id === "screenSummary") renderSummary();
+}
+
+/* Fire-and-forget client error beacon -> /api/client-log */
+function beaconLog(eventType, errorMsg, meta = {}) {
+  try {
+    const headers = { "Content-Type": "application/json" };
+    if (S.token) headers["Authorization"] = "Bearer " + S.token;
+    fetch("/api/client-log", {
+      method: "POST",
+      headers,
+      keepalive: true,
+      body: JSON.stringify({
+        event_type: String(eventType || "client_error").slice(0, 48),
+        status: "error",
+        error_msg: String(errorMsg || "").slice(0, 500),
+        meta: meta || {},
+      }),
+    }).catch(() => {});
+  } catch {}
+}
+window.addEventListener("error", (ev) => {
+  beaconLog("js_error", ev.message || "window.onerror", {
+    source: ev.filename || "",
+    line: ev.lineno || 0,
+    col: ev.colno || 0,
+  });
+});
+window.addEventListener("unhandledrejection", (ev) => {
+  const r = ev.reason;
+  beaconLog("unhandled_rejection", (r && (r.message || String(r))) || "Promise rejected", {});
+});
+
+async function api(path, opts = {}) {
+  const headers = Object.assign({}, opts.headers || {});
+  if (S.token) headers["Authorization"] = "Bearer " + S.token;
+  const res = await fetch(path, { ...opts, headers });
+  if (res.status === 401 && path !== "/api/auth") {
+    localStorage.removeItem("cb_auth_token");
+    S.token = "";
+    showScreen("screenGate");
+    throw new Error("PIN expirado");
+  }
+  if (!res.ok) throw new Error(await res.text());
+  return res;
+}
+
+/* PIN Gate */
+function renderPinDots(err = false) {
+  const dots = document.querySelectorAll("#pinDots .pin-dot");
+  dots.forEach((d, i) => {
+    d.className = "pin-dot" + (err ? " err" : (i < S.pinBuf.length ? " filled" : ""));
+  });
+}
+document.getElementById("pinPad").addEventListener("click", async (e) => {
+  const btn = e.target.closest(".pin-key");
+  if (!btn) return;
+  ensureAudio();
+  const k = btn.dataset.k;
+  if (k === "C") { S.pinBuf = ""; renderPinDots(); return; }
+  if (k === "OK") { if (S.pinBuf.length === 4) submitPin(); return; }
+  if (S.pinBuf.length < 4) {
+    S.pinBuf += k;
+    sfxCombo();
+    renderPinDots();
+    if (S.pinBuf.length === 4) await submitPin();
+  }
+});
+async function submitPin() {
+  try {
+    const res = await fetch("/api/auth", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin: S.pinBuf }),
+    });
+    if (!res.ok) {
+      sfxFlickFP(); renderPinDots(true);
+      document.getElementById("pinHint").textContent = "PIN inválido — tente novamente";
+      setTimeout(() => { S.pinBuf = ""; renderPinDots(); }, 420);
+      return;
+    }
+    const data = await res.json();
+    S.token = data.token;
+    localStorage.setItem("cb_auth_token", data.token);
+    sfxCapPop();
+    await bootApp();
+  } catch (err) {
+    toast("Erro de conexão", "coral");
+  }
+}
+
+async function bootApp() {
+  try {
+    const me = await (await api("/api/me")).json();
+    S.catalog = me.catalog;
+    S.catMap = Object.fromEntries(me.catalog.map(s => [s.sku_id, s]));
+    S.samples = await (await api("/api/samples")).json();
+    await newSession(false);
+    showScreen("screenCam");
+    startCamera();
+  } catch {
+    showScreen("screenGate");
+  }
+}
+
+async function newSession(announce = true) {
+  const sess = await (await api("/api/sessions", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json();
+  S.sessionId = sess.session_id;
+  S.scans = [];
+  S.activeScanId = null;
+  document.getElementById("filmstrip").innerHTML = `<span style="font-size:12px;color:var(--muted);" id="filmHint">Tire várias fotos em sequência — Pingo conta em paralelo ⚡</span>`;
+  updateRollupTickers();
+  if (announce) { showScreen("screenCam"); toast("Nova contagem aberta! 🍺", "mint"); }
+}
+
+/* Persona-Style Camera Viewfinder */
+async function startCamera() {
+  const video = document.getElementById("camVideo");
+  const fb = document.getElementById("camFallback");
+  if (!navigator.mediaDevices?.getUserMedia) {
+    beaconLog("camera_error", "getUserMedia unavailable", { ua: navigator.userAgent.slice(0, 120) });
+    fb.classList.add("show");
+    document.getElementById("personaOverlay").style.display = "none";
+    return;
+  }
+  try {
+    S.camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: false,
+    });
+    video.srcObject = S.camStream;
+    fb.classList.remove("show");
+    document.getElementById("personaOverlay").style.display = "flex";
+    startBlurMonitor();
+  } catch (err) {
+    beaconLog("camera_error", (err && (err.name + ": " + err.message)) || "getUserMedia failed", {});
+    fb.classList.add("show");
+    document.getElementById("personaOverlay").style.display = "none";
+  }
+}
+
+function startBlurMonitor() {
+  if (S.blurTimer) clearInterval(S.blurTimer);
+  const video = document.getElementById("camVideo");
+  const off = document.createElement("canvas");
+  off.width = 160; off.height = 120;
+  const ctx = off.getContext("2d", { willReadFrequently: true });
+  const reticle = document.getElementById("reticleFrame");
+  const pill = document.getElementById("coachPill");
+
+  S.blurTimer = setInterval(() => {
+    if (!video.videoWidth || !document.getElementById("screenCam").classList.contains("active")) return;
+    ctx.drawImage(video, 0, 0, 160, 120);
+    const img = ctx.getImageData(0, 0, 160, 120).data;
+    // Fast Laplacian variance + glare check
+    let sum = 0, sumSq = 0, over = 0, cnt = 0;
+    for (let y = 1; y < 119; y += 2) {
+      for (let x = 1; x < 159; x += 2) {
+        const i = (y * 160 + x) * 4;
+        const c = img[i] * 0.3 + img[i + 1] * 0.59 + img[i + 2] * 0.11;
+        if (c > 245) over++;
+        const l = img[i - 4] * 0.3 + img[i - 3] * 0.59 + img[i - 2] * 0.11;
+        const r = img[i + 4] * 0.3 + img[i + 5] * 0.59 + img[i + 6] * 0.11;
+        const u = img[i - 640] * 0.3 + img[i - 639] * 0.59 + img[i - 638] * 0.11;
+        const d = img[i + 640] * 0.3 + img[i + 641] * 0.59 + img[i + 642] * 0.11;
+        const lap = Math.abs(4 * c - l - r - u - d);
+        sum += lap; sumSq += lap * lap; cnt++;
+      }
+    }
+    const mean = sum / cnt;
+    const varLap = sumSq / cnt - mean * mean;
+    if (over / cnt > 0.32) {
+      reticle.className = "reticle-frame glare";
+      pill.className = "coach-pill"; pill.textContent = "Muita luz no vidro — inclina leve 💡";
+    } else if (varLap > 140) {
+      S.sharpFrames++;
+      if (S.sharpFrames >= 2) {
+        reticle.className = "reticle-frame locked";
+        pill.className = "coach-pill locked"; pill.textContent = "TÁ NÍTIDO! 📸 Manda 1 prateleira!";
+      } else {
+        reticle.className = "reticle-frame steady";
+        pill.className = "coach-pill"; pill.textContent = "Segura firme…";
+      }
+    } else if (varLap < 55) {
+      S.sharpFrames = 0;
+      reticle.className = "reticle-frame";
+      pill.className = "coach-pill"; pill.textContent = "Segura firme ou chega mais perto · foto embaçada";
+    } else {
+      S.sharpFrames = 0;
+      reticle.className = "reticle-frame";
+      pill.className = "coach-pill"; pill.textContent = "1 prateleira por foto · inclina leve p/ baixo p/ ver atrás!";
+    }
+  }, 240);
+}
+
+function captureFrame() {
+  ensureAudio();
+  const video = document.getElementById("camVideo");
+  if (!video.videoWidth) {
+    document.getElementById("quickFile").click();
+    return;
+  }
+  const fx = document.getElementById("flashFx");
+  fx.classList.add("pop");
+  setTimeout(() => fx.classList.remove("pop"), 140);
+  sfxShutter(); buzz([24, 18, 12]);
+
+  const maxSide = 1280;
+  const scale = Math.min(1, maxSide / Math.max(video.videoWidth, video.videoHeight));
+  const c = document.createElement("canvas");
+  c.width = Math.round(video.videoWidth * scale);
+  c.height = Math.round(video.videoHeight * scale);
+  c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+  const thumbUrl = c.toDataURL("image/jpeg", 0.55);
+  c.toBlob((blob) => {
+    if (blob) queueUploadScan(blob, thumbUrl, "Câmera");
+  }, "image/jpeg", 0.84);
+}
+
+async function resizeImageForUpload(file, maxEdge = 1280, quality = 0.85) {
+  try {
+    let imgW = 0, imgH = 0, drawSrc = null, cleanup = () => {};
+    if (typeof createImageBitmap === "function") {
+      const bmp = await createImageBitmap(file);
+      imgW = bmp.width; imgH = bmp.height; drawSrc = bmp;
+      cleanup = () => { try { bmp.close(); } catch {} };
+    } else {
+      const objUrl = URL.createObjectURL(file);
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = objUrl;
+      });
+      imgW = img.naturalWidth; imgH = img.naturalHeight; drawSrc = img;
+      cleanup = () => URL.revokeObjectURL(objUrl);
+    }
+    const longEdge = Math.max(imgW, imgH);
+    if (!longEdge || (longEdge <= maxEdge && file.type === "image/jpeg" && file.size <= 1.2 * 1024 * 1024)) {
+      cleanup();
+      return { blob: file, thumbUrl: URL.createObjectURL(file) };
+    }
+    const scale = Math.min(1, maxEdge / longEdge);
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(imgW * scale));
+    c.height = Math.max(1, Math.round(imgH * scale));
+    c.getContext("2d").drawImage(drawSrc, 0, 0, c.width, c.height);
+    cleanup();
+    const blob = await new Promise(resolve => c.toBlob(resolve, "image/jpeg", quality));
+    if (!blob) return { blob: file, thumbUrl: URL.createObjectURL(file) };
+    return { blob, thumbUrl: URL.createObjectURL(blob) };
+  } catch {
+    return { blob: file, thumbUrl: URL.createObjectURL(file) };
+  }
+}
+
+async function handleFiles(files) {
+  for (const f of files) {
+    const { blob, thumbUrl } = await resizeImageForUpload(f, 1280, 0.85);
+    queueUploadScan(blob, thumbUrl, f.name);
+  }
+}
+document.getElementById("quickFile").onchange = (e) => { handleFiles(e.target.files); e.target.value = ""; };
+document.getElementById("fallbackFile").onchange = (e) => { handleFiles(e.target.files); e.target.value = ""; };
+
+async function runDemoBurst() {
+  ensureAudio();
+  if (!S.samples.length) { toast("Sem fotos de amostra", "coral"); return; }
+  const burst = S.samples.slice(0, 4);
+  toast(`Disparando ${burst.length} fotos em paralelo ⚡`, "amber");
+  sfxShutter();
+  burst.forEach((sample) => {
+    queueSampleScan(sample);
+  });
+}
+
+function addThumb(localId, src, label) {
+  const hint = document.getElementById("filmHint");
+  if (hint) hint.remove();
+  const el = document.createElement("div");
+  el.className = "thumb";
+  el.id = "thumb-" + localId;
+  el.innerHTML = `<img src="${src}" /><div class="t-spin"><div class="ring-spin"></div></div><div class="t-badge">…</div>`;
+  el.onclick = () => {
+    const found = S.scans.find(x => x.localId === localId && x.scan_id);
+    if (found) openInspect(found.scan_id);
+  };
+  document.getElementById("filmstrip").appendChild(el);
+  return el;
+}
+
+async function queueUploadScan(blob, thumbUrl, label) {
+  const localId = "loc_" + Math.random().toString(36).slice(2, 9);
+  const el = addThumb(localId, thumbUrl, label);
+  const entry = { localId, status: "pending", total_units: 0, total_brl: 0, boxes: [], added_points: [], deleted_boxes: [] };
+  S.scans.push(entry);
+
+  const fd = new FormData();
+  fd.append("file", blob, "shot.jpg");
+  fd.append("session_id", S.sessionId);
+  fd.append("mode", "fast");
+  await finishScanRequest(fd, entry, el);
+}
+
+async function queueSampleScan(sample) {
+  const localId = "loc_" + Math.random().toString(36).slice(2, 9);
+  const el = addThumb(localId, sample.url, sample.label);
+  const entry = { localId, status: "pending", total_units: 0, total_brl: 0, boxes: [], added_points: [], deleted_boxes: [] };
+  S.scans.push(entry);
+
+  const fd = new FormData();
+  fd.append("sample_key", sample.key);
+  fd.append("session_id", S.sessionId);
+  fd.append("mode", "fast");
+  await finishScanRequest(fd, entry, el);
+}
+
+const _scanQueue = [];
+let _scanRunning = false;
+function _drainScanQueue() {
+  if (_scanRunning || !_scanQueue.length) return;
+  _scanRunning = true;
+  const job = _scanQueue.shift();
+  job.el.querySelector(".t-badge").textContent = "…";
+  _execScanRequest(job.fd, job.entry, job.el, 0).finally(() => {
+    _scanRunning = false;
+    _drainScanQueue();
+  });
+}
+
+async function finishScanRequest(fd, entry, el) {
+  el.querySelector(".t-badge").textContent = _scanRunning ? "fila" : "…";
+  _scanQueue.push({ fd, entry, el });
+  _drainScanQueue();
+}
+
+function _friendlyErr(msg) {
+  if (!msg) return "Tente novamente em instantes";
+  if (msg.includes("<html") || msg.includes("<!DOCTYPE") || msg.includes("524")) return "Tempo limite na nuvem — tente de novo";
+  if (msg.includes("502") || msg.includes("503")) return "Servidor ocupadinho — tente de novo";
+  return msg.slice(0, 90);
+}
+
+async function _execScanRequest(fd, entry, el, attempt) {
+  try {
+    const data = await (await api("/api/scan", { method: "POST", body: fd })).json();
+    Object.assign(entry, data, { status: "done", added_points: [], deleted_boxes: [], initial_boxes: data.boxes.map(b => ({...b})) });
+    el.classList.add("done");
+    el.querySelector(".t-spin")?.remove();
+    el.querySelector(".t-badge").textContent = `${data.total_units}un · ${(data.latency_ms/1000).toFixed(1)}s`;
+    sfxCapPop();
+    setTimeout(sfxShekel, 140);
+    buzz([18, 28]);
+    updateRollupTickers(true);
+    toast(`+${data.total_units} brejas (${fmtBRL(data.total_brl)}) em ${(data.latency_ms/1000).toFixed(1)}s!`, "mint");
+  } catch (err) {
+    const m = err && err.message ? err.message : "";
+    if (attempt < 1 && (m.includes("524") || m.includes("502") || m.includes("503") || m.includes("Failed to fetch"))) {
+      el.querySelector(".t-badge").textContent = "retry";
+      return _execScanRequest(fd, entry, el, attempt + 1);
+    }
+    entry.status = "err";
+    el.classList.add("err");
+    el.querySelector(".t-spin")?.remove();
+    el.querySelector(".t-badge").textContent = "erro";
+    beaconLog("scan_client_error", m || "Scan request failed", { attempt, online: navigator.onLine });
+    toast("Falha no scan: " + _friendlyErr(m), "coral");
+  }
+}
+
+function calcScanTotals(scan) {
+  let units = 0, brl = 0;
+  for (const b of (scan.boxes || [])) {
+    if (b.sku_id === "__reject__") continue;
+    const meta = S.catMap[b.sku_id] || S.catMap["outro_breja"] || { unit_cost_brl: 4.5, default_multiplier: 1 };
+    const m = Number(b.multiplier || meta.default_multiplier || 1);
+    units += m;
+    brl += Number(meta.unit_cost_brl || 0);
+  }
+  for (const pt of (scan.added_points || [])) {
+    const sid = pt[2] || "outro_breja";
+    const meta = S.catMap[sid] || S.catMap["outro_breja"] || { unit_cost_brl: 4.5, default_multiplier: 1 };
+    const m = Number(pt[3] || meta.default_multiplier || 1);
+    units += m;
+    brl += Number(meta.unit_cost_brl || 0);
+  }
+  return { units, brl: Math.round(brl * 100) / 100 };
+}
+
+function updateRollupTickers(flash = false) {
+  let totalU = 0, totalB = 0;
+  for (const sc of S.scans) {
+    if (sc.status !== "done") continue;
+    const t = calcScanTotals(sc);
+    sc.total_units = t.units; sc.total_brl = t.brl;
+    totalU += t.units; totalB += t.brl;
+  }
+  const brlStr = fmtBRL(totalB);
+  ["camBrl", "insBrl"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = brlStr;
+    if (flash) { el.classList.remove("ticker-flash"); void el.offsetWidth; el.classList.add("ticker-flash"); }
+  });
+  ["camUnits", "insUnits"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = `${totalU} un`;
+  });
+  const doneCnt = S.scans.filter(s => s.status === "done").length;
+  document.getElementById("camSub").textContent = doneCnt
+    ? `${doneCnt} foto(s) pronta(s) · toque na miniatura p/ custo`
+    : "Pronto p/ rajada · várias fotos na mesma janela!";
+}
+
+/* SCREEN 3: INSPECT & TOUCH-TO-COST */
+function openInspect(scanId) {
+  const sc = S.scans.find(x => x.scan_id === scanId);
+  if (!sc) return;
+  S.activeScanId = scanId;
+  S.activeSkuFilter = null;
+  S.undoStack = [];
+  S.zoom = 1;
+  S.scanStartTs = performance.now();
+  document.getElementById("stage").style.transform = "scale(1)";
+  const img = document.getElementById("insImg");
+  img.onload = renderInspectOverlay;
+  img.src = sc.image_url;
+  showScreen("screenInspect");
+  updateRollupTickers();
+}
+
+function getActiveScan() { return S.scans.find(x => x.scan_id === S.activeScanId); }
+
+function renderInspectOverlay() {
+  const sc = getActiveScan();
+  if (!sc) return;
+  const img = document.getElementById("insImg");
+  if (!img.naturalWidth) return;
+  const sx = img.clientWidth / img.naturalWidth;
+  const sy = img.clientHeight / img.naturalHeight;
+  const ov = document.getElementById("insOverlay");
+  ov.innerHTML = "";
+
+  const chipAgg = {};
+  (sc.boxes || []).forEach((b, idx) => {
+    if (b.sku_id === "__reject__") return;
+    const meta = S.catMap[b.sku_id] || S.catMap["outro_breja"] || { short_name: "Breja", color: "#22C55E", unit_cost_brl: 4.5 };
+    chipAgg[b.sku_id] = chipAgg[b.sku_id] || { sku_id: b.sku_id, name: meta.short_name, color: meta.color, count: 0, units: 0 };
+    chipAgg[b.sku_id].count++;
+    chipAgg[b.sku_id].units += Number(b.multiplier || 1);
+
+    if (S.activeSkuFilter && S.activeSkuFilter !== b.sku_id) return;
+    const d = document.createElement("div");
+    d.className = "det-box";
+    d.style.left = (b.xyxy[0] * sx) + "px";
+    d.style.top = (b.xyxy[1] * sy) + "px";
+    d.style.width = Math.max(12, (b.xyxy[2] - b.xyxy[0]) * sx) + "px";
+    d.style.height = Math.max(12, (b.xyxy[3] - b.xyxy[1]) * sy) + "px";
+    d.style.borderColor = meta.color;
+    d.style.background = meta.color + "1c";
+    const mStr = (b.multiplier || 1) > 1 ? ` ×${b.multiplier}` : "";
+    d.innerHTML = `<span class="tag" style="background:${meta.color};color:${inkFor(meta.color)}">${meta.short_name}${mStr}</span>`;
+    d.onclick = (e) => { e.stopPropagation(); openCostSheetForBox(idx); };
+    ov.appendChild(d);
+  });
+
+  (sc.added_points || []).forEach((pt, idx) => {
+    const meta = S.catMap[pt[2] || "outro_breja"] || { color: "#38BDF8" };
+    const p = document.createElement("div");
+    p.className = "pin";
+    p.style.left = (pt[0] * sx) + "px";
+    p.style.top = (pt[1] * sy) + "px";
+    p.style.background = meta.color;
+    p.textContent = "+";
+    p.onclick = (e) => {
+      e.stopPropagation();
+      const rem = sc.added_points.splice(idx, 1)[0];
+      S.undoStack.push({ type: "del_pt", pt: rem, idx });
+      sfxFlickFP();
+      updateRollupTickers();
+      renderInspectOverlay();
+    };
+    ov.appendChild(p);
+  });
+
+  const bar = document.getElementById("skuChipBar");
+  const chips = Object.values(chipAgg).sort((a, b) => b.units - a.units);
+  bar.innerHTML = `<button class="sku-chip" style="background:${!S.activeSkuFilter ? '#F59E0B' : '#1C2A45'};color:${!S.activeSkuFilter ? '#1C1917' : '#F8FAFC'}" onclick="S.activeSkuFilter=null;renderInspectOverlay();">Todos (${sc.boxes.length + sc.added_points.length})</button>`
+    + chips.map(c => `<button class="sku-chip" style="background:${c.color};color:${inkFor(c.color)};opacity:${(!S.activeSkuFilter||S.activeSkuFilter===c.sku_id)?1:0.45}" onclick="S.activeSkuFilter=(S.activeSkuFilter==='${c.sku_id}'?null:'${c.sku_id}');S.pinSkuId='${c.sku_id}';renderInspectOverlay();">${c.name} ${c.units}</button>`).join("");
+
+  document.getElementById("insUndoBtn").disabled = S.undoStack.length === 0;
+  const t = calcScanTotals(sc);
+  document.getElementById("insConfirmBtn").textContent = `✓ Confirmar (${t.units}un · ${fmtBRL(t.brl)})`;
+}
+
+function inkFor(hex) {
+  if (!hex || hex.length < 7) return "#0B1220";
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return (r*0.299 + g*0.587 + b*0.114) > 145 ? "#0B1220" : "#FFFFFF";
+}
+
+document.getElementById("insOverlay").addEventListener("click", (e) => {
+  if (e.target !== e.currentTarget) return;
+  const sc = getActiveScan(); if (!sc) return;
+  const img = document.getElementById("insImg");
+  const rect = img.getBoundingClientRect();
+  const x = Math.round((e.clientX - rect.left) * (img.naturalWidth / rect.width));
+  const y = Math.round((e.clientY - rect.top) * (img.naturalHeight / rect.height));
+  const meta = S.catMap[S.pinSkuId] || S.catMap["outro_breja"];
+  sc.added_points.push([x, y, meta.sku_id, meta.default_multiplier]);
+  S.undoStack.push({ type: "add_pt" });
+  sfxCombo(); buzz([12]);
+  toast(`Boa! +${meta.default_multiplier} ${meta.short_name} (+${fmtBRL(meta.unit_cost_brl)})`, "ice");
+  updateRollupTickers(true);
+  renderInspectOverlay();
+});
+
+function undoInspect() {
+  const sc = getActiveScan(); if (!sc) return;
+  const act = S.undoStack.pop(); if (!act) return;
+  if (act.type === "add_pt") sc.added_points.pop();
+  else if (act.type === "del_pt") sc.added_points.splice(act.idx, 0, act.pt);
+  else if (act.type === "del_box") { sc.deleted_boxes.pop(); sc.boxes.splice(act.idx, 0, act.box); }
+  updateRollupTickers(); renderInspectOverlay();
+}
+
+function zoomCanvas(factor) {
+  S.zoom = Math.max(0.8, Math.min(3.0, S.zoom * factor));
+  document.getElementById("stage").style.transform = `scale(${S.zoom})`;
+}
+
+async function rescanDeep() {
+  const sc = getActiveScan(); if (!sc) return;
+  const btn = document.getElementById("deepBtn");
+  btn.disabled = true; btn.textContent = "SAM 3.1…";
+  toast("Pingo ligou a lupa (SAM 3.1 FP16)… ~8s 🔍", "amber");
+  try {
+    const fd = new FormData();
+    const imgBlob = await (await fetch(sc.image_url)).blob();
+    fd.append("file", imgBlob, "rescan.jpg");
+    fd.append("session_id", S.sessionId);
+    fd.append("mode", "deep");
+    const data = await (await api("/api/scan", { method: "POST", body: fd })).json();
+    sc.boxes = data.boxes; sc.clusters = data.clusters; sc.scan_id = data.scan_id;
+    sfxCapPop(); setTimeout(sfxShekel, 120);
+    updateRollupTickers(true); renderInspectOverlay();
+    toast(`Lupa achou ${data.total_units}un (${fmtBRL(data.total_brl)}) em ${(data.latency_ms/1000).toFixed(1)}s!`, "mint");
+  } catch (err) {
+    toast("Erro na lupa: " + err.message, "coral");
+  } finally {
+    btn.disabled = false; btn.textContent = "🔍 Lupa";
+  }
+}
+
+/* Bottom Sheet: Touch to Identify Cost */
+function openCostSheetForBox(idx) {
+  const sc = getActiveScan(); if (!sc) return;
+  const b = sc.boxes[idx]; if (!b) return;
+  S.selectedBoxIdx = idx;
+  S.selectedSkuId = b.sku_id;
+  S.selectedMult = Number(b.multiplier || 1);
+  const meta = S.catMap[b.sku_id] || S.catMap["outro_breja"];
+  const sameCluster = sc.boxes.filter(x => x.cluster_id === b.cluster_id).length;
+
+  document.getElementById("csTitle").textContent = meta.name;
+  document.getElementById("csSub").textContent = `Grupo #${b.cluster_id} · ${sameCluster} ite(ns) parecidos`;
+  document.getElementById("csCostInput").value = Number(meta.unit_cost_brl).toFixed(2);
+  renderCostSheetControls(sameCluster);
+  document.getElementById("costBackdrop").classList.add("open");
+}
+
+function renderCostSheetControls(clusterCount) {
+  const cost = Number(document.getElementById("csCostInput").value || 0);
+  document.getElementById("csSubtotal").textContent = fmtBRL(cost * clusterCount);
+  document.querySelectorAll("#csMults button").forEach(btn => {
+    const m = Number(btn.dataset.m);
+    btn.className = "btn sm " + (m === S.selectedMult ? "amber" : "ghost");
+    btn.onclick = () => { S.selectedMult = m; renderCostSheetControls(clusterCount); };
+  });
+  document.getElementById("csCostInput").oninput = () => renderCostSheetControls(clusterCount);
+
+  const grid = document.getElementById("csSkuGrid");
+  grid.innerHTML = S.catalog.map(sku => `
+    <button class="sku-opt ${sku.sku_id === S.selectedSkuId ? 'selected' : ''}" onclick="pickSheetSku('${sku.sku_id}', ${clusterCount})">
+      <span style="width:10px;height:10px;border-radius:3px;background:${sku.color};flex-shrink:0;"></span>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${sku.short_name}</span>
+    </button>
+  `).join("");
+}
+
+function pickSheetSku(skuId, clusterCount) {
+  S.selectedSkuId = skuId;
+  const meta = S.catMap[skuId];
+  if (meta) {
+    document.getElementById("csTitle").textContent = meta.name;
+    document.getElementById("csCostInput").value = Number(meta.unit_cost_brl).toFixed(2);
+    S.selectedMult = Number(meta.default_multiplier || 1);
+  }
+  renderCostSheetControls(clusterCount);
+}
+
+async function saveCostSheet() {
+  const sc = getActiveScan(); if (!sc || S.selectedBoxIdx === null) return;
+  const b = sc.boxes[S.selectedBoxIdx];
+  const cid = b.cluster_id;
+  const newCost = Math.max(0, Number(document.getElementById("csCostInput").value || 0));
+  const meta = S.catMap[S.selectedSkuId];
+
+  // Update catalog cost live on server!
+  await api(`/api/catalog/${S.selectedSkuId}`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ unit_cost_brl: newCost, default_multiplier: S.selectedMult }),
+  });
+  meta.unit_cost_brl = newCost;
+  meta.default_multiplier = S.selectedMult;
+
+  // Bulk reassign entire visual cluster (1 tap fixes all matching cans/bottles!)
+  let changed = 0;
+  sc.boxes.forEach(x => {
+    if (x.cluster_id === cid) {
+      x.sku_id = meta.sku_id; x.name = meta.name; x.short_name = meta.short_name;
+      x.color = meta.color; x.multiplier = S.selectedMult; x.unit_cost_brl = newCost;
+      changed++;
+    }
+  });
+  S.pinSkuId = meta.sku_id;
+  sfxShekel();
+  closeCostSheet();
+  updateRollupTickers(true);
+  renderInspectOverlay();
+  toast(`${changed}× atualizados → ${meta.short_name} (${fmtBRL(newCost)}) 📝`, "amber");
+}
+
+function deleteSelectedBox() {
+  const sc = getActiveScan(); if (!sc || S.selectedBoxIdx === null) return;
+  const idx = S.selectedBoxIdx;
+  const removed = sc.boxes.splice(idx, 1)[0];
+  sc.deleted_boxes.push(removed);
+  S.undoStack.push({ type: "del_box", box: removed, idx });
+  sfxFlickFP(); buzz([15]);
+  closeCostSheet();
+  updateRollupTickers();
+  renderInspectOverlay();
+  toast("Anotado! Não é breja 📝", "coral");
+}
+
+function closeCostSheet() { document.getElementById("costBackdrop").classList.remove("open"); }
+
+async function confirmCurrentScan() {
+  const sc = getActiveScan(); if (!sc) return;
+  const btn = document.getElementById("insConfirmBtn"); btn.disabled = true;
+  try {
+    const res = await (await api("/api/audit", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        scan_id: sc.scan_id, kept_boxes: sc.boxes,
+        deleted_boxes: sc.deleted_boxes, added_points: sc.added_points,
+        dwell_ms: Math.round(performance.now() - S.scanStartTs),
+      }),
+    })).json();
+    sc.audited = true;
+    sfxCelebrate(); buzz([18, 30, 36]);
+    toast(`Salvo! +${res.learned_pos} pos / +${res.learned_neg} neg no Loop 1 🧠`, "mint");
+    showScreen("screenCam");
+  } catch (err) {
+    toast("Erro ao confirmar: " + err.message, "coral");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* SCREEN 4: SUMMARY */
+async function openSummary() { showScreen("screenSummary"); }
+
+function renderSummary() {
+  const agg = {};
+  let grandU = 0, grandB = 0, doneScans = 0;
+  for (const sc of S.scans) {
+    if (sc.status !== "done") continue;
+    doneScans++;
+    for (const b of (sc.boxes || [])) {
+      if (b.sku_id === "__reject__") continue;
+      const m = S.catMap[b.sku_id] || S.catMap["outro_breja"];
+      const e = agg[m.sku_id] = agg[m.sku_id] || { ...m, count: 0, units: 0, subtotal: 0 };
+      e.count++; e.units += Number(b.multiplier || m.default_multiplier || 1); e.subtotal += Number(m.unit_cost_brl);
+    }
+    for (const pt of (sc.added_points || [])) {
+      const m = S.catMap[pt[2] || "outro_breja"] || S.catMap["outro_breja"];
+      const e = agg[m.sku_id] = agg[m.sku_id] || { ...m, count: 0, units: 0, subtotal: 0 };
+      e.count++; e.units += Number(pt[3] || m.default_multiplier || 1); e.subtotal += Number(m.unit_cost_brl);
+    }
+  }
+  const rows = Object.values(agg).sort((a, b) => b.subtotal - a.subtotal);
+  rows.forEach(r => { grandU += r.units; grandB += r.subtotal; });
+  document.getElementById("sumTotalBrl").textContent = fmtBRL(grandB);
+  document.getElementById("sumTotalUnits").textContent = `${grandU} unidades · ${doneScans} seção(ões)`;
+  document.getElementById("sumRows").innerHTML = rows.length ? rows.map(r => `
+    <div class="sku-row">
+      <div class="sku-dot" style="background:${r.color}"></div>
+      <div style="flex:1;">
+        <div style="font-weight:800;font-size:14px;">${r.name}</div>
+        <div style="font-size:12px;color:var(--muted);">${r.count}× (${r.units} un) · ${fmtBRL(r.unit_cost_brl)}</div>
+      </div>
+      <div class="num" style="font-size:16px;font-weight:800;color:var(--amber-glow);">${fmtBRL(r.subtotal)}</div>
+    </div>
+  `).join("") : `<div style="text-align:center;color:var(--muted);padding:24px;">Nenhuma foto contada ainda.</div>`;
+  const waWrap = document.getElementById("waPreviewWrap");
+  const waPre = document.getElementById("waPreview");
+  if (waWrap && waPre) {
+    if (rows.length) {
+      waPre.textContent = buildWhatsAppText();
+      waWrap.style.display = "block";
+    } else {
+      waWrap.style.display = "none";
+      waPre.textContent = "";
+    }
+  }
+}
+
+function buildWhatsAppText() {
+  const total = document.getElementById("sumTotalBrl").textContent;
+  const units = document.getElementById("sumTotalUnits").textContent;
+  const lines = [`*conta-breja · Contagem*`, `${units} · *${total}*`, ""];
+  document.querySelectorAll("#sumRows .sku-row").forEach(el => {
+    const name = el.children[1].children[0].textContent;
+    const detail = el.children[1].children[1].textContent;
+    const sub = el.children[2].textContent;
+    lines.push(`• ${name}: ${detail} = ${sub}`);
+  });
+  return lines.join("\n");
+}
+
+function copyWhatsApp() {
+  navigator.clipboard?.writeText(buildWhatsAppText());
+  sfxCelebrate(); toast("Resumo copiado pro WhatsApp! 📲", "mint");
+}
+
+async function exportCsv() {
+  if (!S.sessionId) return;
+  try {
+    const res = await api(`/api/sessions/${S.sessionId}/csv`);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `conta-breja-${S.sessionId}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast("CSV baixado! 📊", "mint");
+  } catch (err) {
+    toast("Erro ao baixar CSV: " + _friendlyErr(err.message), "coral");
+  }
+}
+
+/* BRAIN DRAWER */
+async function openBrain() {
+  document.getElementById("brainBackdrop").classList.add("open");
+  const d = await (await api("/api/brain")).json();
+  document.getElementById("bPolicy").textContent = `v${d.policy.version}`;
+  const hh = d.policy.holdout_hes != null ? ` / ${Number(d.policy.holdout_hes).toFixed(3)}` : "";
+  document.getElementById("bHes").textContent = `${Number(d.policy.hes_score || 0).toFixed(3)}${hh}`;
+  document.getElementById("bProtos").textContent = `${d.venue_stats.pos_prototypes} / ${d.venue_stats.neg_prototypes}`;
+  document.getElementById("bAudits").textContent = `${d.venue_stats.audited_scans} (${Math.round(d.venue_stats.zero_edit_rate*100)}%)`;
+  document.getElementById("bRuns").innerHTML = d.hillclimb_runs.length ? d.hillclimb_runs.map(r => `
+    <div class="log-item"><b>${r.promoted ? '✅ Promovido v'+r.new_version : '➖ Mantido v'+r.prev_version}</b> (${r.trigger})<br/>
+    <span style="color:var(--muted)">${r.summary}</span></div>
+  `).join("") : `<div class="log-item" style="color:var(--muted)">Nenhuma rodada ainda.</div>`;
+}
+function closeBrain() { document.getElementById("brainBackdrop").classList.remove("open"); }
+
+async function runHillclimb() {
+  const btn = document.getElementById("hcBtn"); btn.disabled = true; btn.textContent = "Otimizando…";
+  try {
+    const r = await (await api("/api/hillclimb", { method: "POST" })).json();
+    await openBrain();
+    if (r.promoted) { sfxCelebrate(); toast(`Pingo evoluiu! HES → ${r.best_hes.toFixed(3)} 🚀`, "mint"); }
+    else toast(`Policy atual mantida (Dev ${r.best_hes.toFixed(3)})`, "ice");
+  } finally { btn.disabled = false; btn.textContent = "⛰️ Hill-Climb Pingo"; }
+}
+async function exportDataset() {
+  try {
+    const res = await api("/api/export-dataset");
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "conta-breja-dataset.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast("Dataset exportado! 📦", "mint");
+  } catch (err) {
+    toast("Erro ao exportar: " + _friendlyErr(err.message), "coral");
+  }
+}
+
+/* Auto-resume session if token already saved */
+if (S.token) bootApp();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/static/sw.js").catch(() => {});
+</script>
+</body>
+</html>
